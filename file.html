@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator RAB Studio Digital Marketing</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --background: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.95);
+        }
+
+        body { 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            background-color: var(--background); 
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #1e293b; 
+            margin: 0; 
+            padding: 20px; 
+        }
+
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            background: var(--glass); 
+            backdrop-filter: blur(10px);
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            border: 1px solid white;
+        }
+
+        .header { text-align: center; margin-bottom: 30px; }
+        h1 { margin: 0; background: linear-gradient(to right, #1e40af, #2563eb); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 2rem; }
+
+        .summary-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 15px; 
+            margin-bottom: 30px; 
+        }
+
+        .stat-card { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 12px; 
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .stat-card h3 { margin: 0; font-size: 0.8rem; color: var(--secondary); text-transform: uppercase; }
+        .stat-card p { margin: 10px 0 0 0; font-size: 1.5rem; font-weight: 700; }
+
+        .table-container { background: white; border-radius: 12px; border: 1px solid #e2e8f0; overflow-x: auto; margin-bottom: 30px; }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th { background: #f1f5f9; padding: 15px; text-align: left; font-size: 0.8rem; color: #475569; text-transform: uppercase; }
+        td { padding: 12px 15px; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem; vertical-align: top; }
+        
+        input[type="number"] {
+            width: 110px;
+            padding: 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .info-text { font-size: 0.75rem; color: #64748b; line-height: 1.4; display: block; margin-top: 4px; font-style: italic; }
+        .cat-badge { padding: 3px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; background: #eff6ff; color: #1e40af; }
+
+        .grid-visual { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .chart-box { background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        .btn { flex: 1; padding: 12px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-save { background: var(--primary); color: white; }
+        .btn-print { background: #334155; color: white; }
+
+        @media print {
+            .btn-group, input[type="number"] { display: none; }
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; border: none; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>RAB & Alokasi Peruntukan Studio</h1>
+        <p>Dashboard Interaktif Perencanaan Modal Digital Marketing</p>
+    </div>
+
+    <div class="summary-grid">
+        <div class="stat-card"><h3>Limit Budget</h3><p>Rp 50.000.000</p></div>
+        <div class="stat-card"><h3>Estimasi Terpakai</h3><p id="total-cost" style="color: var(--primary)">Rp 0</p></div>
+        <div class="stat-card"><h3>Sisa Cadangan</h3><p id="balance-amount">Rp 0</p></div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Kategori</th>
+                    <th>Item & Peruntukan Detail</th>
+                    <th>Qty</th>
+                    <th>Harga Satuan (Edit)</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody id="main-table"></tbody>
+        </table>
+    </div>
+
+    <div class="grid-visual">
+        <div class="chart-box">
+            <h3 style="margin-top:0; font-size: 0.9rem;">PORSI ALOKASI DANA</h3>
+            <div style="height: 250px;"><canvas id="myChart"></canvas></div>
+        </div>
+        <div class="chart-box">
+            <h3 style="margin-top:0; font-size: 0.9rem;">AKSI & DOKUMENTASI</h3>
+            <p style="font-size: 0.8rem; color: #64748b;">Simpan data untuk menyimpan perubahan harga di browser ini, atau cetak untuk laporan fisik.</p>
+            <div class="btn-group">
+                <button class="btn btn-save" onclick="saveData()">Simpan Data</button>
+                <button class="btn btn-print" onclick="window.print()">Cetak PDF</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let budgetLimit = 50000000;
+    let chart;
+    
+    // Data dengan Detail Peruntukan
+    let items = JSON.parse(localStorage.getItem('rab_data_detail')) || [
+        { cat: "Mobile", name: "Smartphone (iPhone 11/Pixel 6a)", qty: 10, price: 2200000, desc: "Digunakan untuk Device Farm: Farming akun, upload konten terjadwal, manajemen chat, dan testing iklan di berbagai OS." },
+        { cat: "Workstation", name: "PC Ryzen 7 + RTX 4060", qty: 1, price: 10650000, desc: "Unit produksi utama: Editing video 4K (CapCut/Premiere), rendering grafis iklan, dan multitasking berat." },
+        { cat: "Workstation", name: "Monitor 27 Inch IPS sRGB", qty: 1, price: 2100000, desc: "Akurasi warna 100% sRGB sangat penting agar hasil desain iklan terlihat sama di semua layar HP audiens." },
+        { cat: "Network", name: "MikroTik & USB Hub 12 Port", qty: 1, price: 1850000, desc: "Manajemen bandwidth 10 HP agar stabil (Mikrotik) & distribusi daya/data terpusat agar meja rapi (USB Hub)." },
+        { cat: "Network", name: "ISP & Infrastruktur Kabel", qty: 1, price: 1600000, desc: "Biaya instalasi internet dedicated & instalasi kabel LAN untuk PC guna meminimalisir latency saat live streaming." },
+        { cat: "Interior", name: "Meja Kerja Custom 1.8m", qty: 1, price: 2000000, desc: "Meja luas dengan lubang manajemen kabel untuk menampung PC, Monitor besar, dan rak charger 10 smartphone." },
+        { cat: "Interior", name: "Dekorasi Studio & Lighting", qty: 1, price: 5000000, desc: "Setting studio: Backdrop aesthetic, lampu softbox (Key Light), dan peredam suara untuk kualitas konten premium." }
+    ];
+
+    function formatRupiah(num) {
+        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num);
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('main-table');
+        tbody.innerHTML = '';
+        let total = 0;
+
+        items.forEach((item, index) => {
+            const subtotal = item.qty * item.price;
+            total += subtotal;
+            tbody.innerHTML += `
+                <tr>
+                    <td><span class="cat-badge">${item.cat}</span></td>
+                    <td>
+                        <b>${item.name}</b>
+                        <span class="info-text">${item.desc}</span>
+                    </td>
+                    <td>${item.qty}</td>
+                    <td><input type="number" value="${item.price}" oninput="updatePrice(${index}, this.value)"></td>
+                    <td><b>${formatRupiah(subtotal)}</b></td>
+                </tr>
+            `;
+        });
+        updateSummary(total);
+        updateChart();
+    }
+
+    function updatePrice(index, newPrice) {
+        items[index].price = parseInt(newPrice) || 0;
+        renderTable(); // Re-render for calculation
+    }
+
+    function updateSummary(total) {
+        document.getElementById('total-cost').innerText = formatRupiah(total);
+        const balance = budgetLimit - total;
+        const balanceEl = document.getElementById('balance-amount');
+        balanceEl.innerText = formatRupiah(balance);
+        balanceEl.style.color = balance < 0 ? 'var(--danger)' : 'var(--success)';
+    }
+
+    function updateChart() {
+        const catData = {};
+        items.forEach(item => { catData[item.cat] = (catData[item.cat] || 0) + (item.qty * item.price); });
+        const data = {
+            labels: Object.keys(catData),
+            datasets: [{ data: Object.values(catData), backgroundColor: ['#2563eb', '#8b5cf6', '#f59e0b', '#10b981'] }]
+        };
+        if (chart) { chart.data = data; chart.update(); } 
+        else {
+            chart = new Chart(document.getElementById('myChart').getContext('2d'), {
+                type: 'doughnut', data: data, options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('rab_data_detail', JSON.stringify(items));
+        alert('Data peruntukan dan harga terbaru disimpan!');
+    }
+
+    renderTable();
+</script>
+</body>
+</html>
